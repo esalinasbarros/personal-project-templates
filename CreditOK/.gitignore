@@ -1,0 +1,23 @@
+node_modules
+dist
+.nx
+coverage
+*.log
+npm-debug.log*
+
+# Prisma generated client (regenerated via `prisma generate`)
+apps/api/src/generated
+
+# Next.js
+apps/web/.next
+apps/web/out
+
+# Expo
+apps/mobile/.expo
+apps/mobile/web-build
+
+# Env files (keep .env.example tracked)
+.env
+!.env.example
+
+.claude/worktrees

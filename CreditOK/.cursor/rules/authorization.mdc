@@ -1,0 +1,25 @@
+---
+description: Permission-based RBAC conventions (roles, permissions, guards)
+alwaysApply: true
+---
+
+# Authorization (RBAC)
+
+Authorization is **permission-based**. Roles are dynamic DB records that bundle permissions.
+
+- **Add a permission**: one line in `src/common/authorization/permissions.ts` (convention `action:resource`, e.g. `write:blog`). Only catalog permissions may be assigned to a role.
+- **Built-in roles**: defined in `src/common/authorization/default-roles.ts`, seeded on boot (idempotent, never clobbers runtime edits). Custom roles are created at runtime via the roles API.
+- **Protect routes** with decorators only — the guards (`JwtAuthGuard`, `RolesGuard`, `PermissionsGuard`) are registered **globally**. Do not add `@UseGuards` for them.
+
+```typescript
+@Permissions(Permission.WriteBlog)  // AND semantics: needs every listed permission
+@Post('blog')
+create() {}
+
+@Roles(Role.Admin)                  // coarse role check (hierarchy-aware)
+@Get('dashboard')
+dashboard() {}
+```
+
+- A user's effective permissions = union of their roles' permissions, resolved **fresh per request** in the JWT access strategy. Don't cache this in a way that delays permission changes.
+- Mark a route `@Public()` to skip auth.

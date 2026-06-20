@@ -1,0 +1,23 @@
+{
+  "name": "nestjs-auth-monorepo",
+  "version": "0.0.1",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "docker compose up --build",
+    "dev:down": "docker compose down",
+    "dev:logs": "docker compose logs -f api",
+    "build": "nx run-many -t build",
+    "lint": "nx run-many -t lint",
+    "web": "nx dev web",
+    "mobile": "nx start mobile",
+    "shared-types:build": "nx build shared-types"
+  },
+  "devDependencies": {
+    "@nx/eslint": "^20.3.0",
+    "@nx/js": "^20.3.0",
+    "nx": "^20.3.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3"
+  }
+}

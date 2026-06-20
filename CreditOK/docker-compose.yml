@@ -1,0 +1,72 @@
+# Dev backend stack: Postgres + Redis + the API container.
+# Only the web frontend runs natively (Nx serves it on the host). `pnpm dev`
+# brings this whole backend up via Nx's `serve` (continuous) target and runs
+# web `dev` alongside it — all in one command.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: dev
+    # Regenerate the Prisma client, apply pending MIGRATIONS, then start in
+    # watch mode. We use `prisma migrate deploy` (forward-only, never drops) —
+    # schema changes go through migration files authored with `prisma migrate
+    # dev`, NOT `db push`. The pgdata volume persists across restarts.
+    command: >
+      sh -c "pnpm --filter @nestjs-auth/api exec prisma generate &&
+             pnpm --filter @nestjs-auth/api exec prisma migrate deploy &&
+             pnpm --filter @nestjs-auth/api start:dev"
+    env_file:
+      - apps/api/.env
+    environment:
+      # Override .env so the API reaches the compose services (not localhost).
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/creditok_db?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount only source dirs for hot reload; the image keeps node_modules and
+      # the prebuilt shared-types dist intact. The prisma dir carries the
+      # schema AND the migrations/ folder applied by `migrate deploy`.
+      - ./apps/api/src:/usr/src/app/apps/api/src
+      - ./apps/api/prisma:/usr/src/app/apps/api/prisma
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: creditok_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+# Named volumes persist data across `docker compose up/down`. Removing them
+# (the destructive `down -v`) is intentionally NOT wired into any pnpm script.
+volumes:
+  pgdata:
+  redisdata:

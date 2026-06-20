@@ -1,0 +1,41 @@
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { UsersService } from '../users/users.service.js';
+import { RolesService } from '../roles/roles.service.js';
+import { TenantsService } from '../tenants/tenants.service.js';
+import { TenantContextService } from '../common/tenant/tenant-context.service.js';
+import { InvitationsService } from '../invitations/invitations.service.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { SignupDto } from './dto/signup.dto.js';
+import { AcceptInvitationDto } from '../invitations/dto/accept-invitation.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { AuthResponse } from './interfaces/tokens.interface.js';
+import { User } from '../users/entities/user.entity.js';
+export declare class AuthService {
+    private readonly usersService;
+    private readonly rolesService;
+    private readonly tenantsService;
+    private readonly tenantContext;
+    private readonly invitationsService;
+    private readonly jwtService;
+    private readonly configService;
+    private readonly maxLoginAttempts;
+    private readonly lockoutDurationMs;
+    constructor(usersService: UsersService, rolesService: RolesService, tenantsService: TenantsService, tenantContext: TenantContextService, invitationsService: InvitationsService, jwtService: JwtService, configService: ConfigService);
+    signup(dto: SignupDto): Promise<AuthResponse>;
+    register(dto: RegisterDto): Promise<AuthResponse>;
+    acceptInvitation(dto: AcceptInvitationDto): Promise<AuthResponse>;
+    validateUser(email: string, password: string, tenantId: string): Promise<User>;
+    login(user: User): Promise<AuthResponse>;
+    googleLogin(googleProfile: {
+        googleId: string;
+        email: string;
+        firstName?: string;
+        lastName?: string;
+    }): Promise<AuthResponse>;
+    refreshTokens(userId: string): Promise<AuthResponse>;
+    changePassword(userId: string, dto: ChangePasswordDto): Promise<void>;
+    generateCsrfToken(): string;
+    private issueTokens;
+    private generateTokens;
+}

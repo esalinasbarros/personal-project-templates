@@ -1,0 +1,27 @@
+---
+description: How to write request DTOs with Zod v4
+globs: src/**/dto/**/*.ts
+alwaysApply: false
+---
+
+# DTOs use Zod v4
+
+Define a schema, then wrap it with `createZodDto`. The global `ZodValidationPipe`
+applies the schema automatically — controllers keep `@Body() dto: SomeDto`.
+
+```typescript
+import { z } from 'zod';
+import { createZodDto } from '../../common/validation/zod-dto.js';
+
+export const createThingSchema = z.strictObject({
+  email: z.email(),
+  name: z.string().min(1),
+  tags: z.array(z.string()).optional(),
+});
+
+export class CreateThingDto extends createZodDto(createThingSchema) {}
+```
+
+- Use `z.strictObject` (reject unknown keys), `z.email()`, and other v4 top-level formats.
+- Export the schema too — it is reusable (tests, clients).
+- Never use `class-validator` / `class-transformer` decorators.

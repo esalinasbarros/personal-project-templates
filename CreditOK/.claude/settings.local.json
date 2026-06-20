@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp package.json /tmp/creditok-backup-package.json)",
+      "Bash(cp pnpm-lock.yaml /tmp/creditok-backup-pnpm-lock.yaml)",
+      "Read(//private/tmp/**)",
+      "Bash(pnpm exec *)",
+      "Bash(pnpm install *)"
+    ]
+  }
+}

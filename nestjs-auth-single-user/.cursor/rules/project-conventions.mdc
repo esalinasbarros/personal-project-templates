@@ -1,0 +1,25 @@
+---
+description: Core architecture and non-negotiable conventions for this NestJS auth service
+alwaysApply: true
+---
+
+# Project Conventions
+
+NestJS auth service, ESM + TypeScript `nodenext`.
+
+## Non-negotiables
+
+- **Imports**: relative imports MUST include the `.js` extension (e.g. `./auth.service.js`).
+- **Database**: Prisma + **PostgreSQL only**. Never SQLite or TypeORM. Access the DB through the global `PrismaService`; the schema lives in `prisma/schema.prisma`.
+- **Auth is stateless JWT**. Do NOT reintroduce server-side session storage or a token blacklist — they don't scale horizontally. Refresh is verified by JWT signature/expiry only; logout just clears cookies. Keep access tokens short-lived.
+- **Validation**: Zod v4 only (see the dtos rule). Never add `class-validator` / `class-transformer`.
+- **Redis**: use the global `RedisService` (ioredis). It backs the rate limiter and is available for caching/pub-sub.
+
+## Local dev
+
+- `npm run dev` runs the full stack via Docker Compose (app + Postgres + Redis). Schema is applied with `prisma db push` on boot.
+
+## Style
+
+- No narrating comments. Comments should explain intent/trade-offs, not restate the code.
+- After edits, ensure `npm run build` and lint pass.

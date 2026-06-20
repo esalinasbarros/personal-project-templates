@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "WebFetch(domain:docs.nestjs.com)",
+      "Bash(npm install *)",
+      "Bash(npx prisma *)",
+      "WebFetch(domain:www.prisma.io)",
+      "Bash(npm view *)",
+      "Bash(echo \"EXIT=$?\")",
+      "Read(//tmp/**)",
+      "Bash(sed -n '1p' dist/prisma/generated/client.js)",
+      "Bash(sed -n '38,48p' dist/prisma/generated/client.js)",
+      "Bash(sed -n '1,5p' prisma/generated/client.ts)"
+    ]
+  }
+}

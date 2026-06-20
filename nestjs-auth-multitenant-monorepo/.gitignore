@@ -1,0 +1,24 @@
+# dependencies
+node_modules
+
+# builds
+dist
+.next
+out
+
+# nx
+.nx/cache
+.nx/workspace-data
+
+# prisma generated client (recreated by `prisma generate`)
+apps/api/prisma/generated
+
+# env
+.env
+*.local
+
+# misc
+*.log
+coverage
+.DS_Store
+*.tsbuildinfo

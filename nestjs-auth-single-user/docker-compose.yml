@@ -1,0 +1,67 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: dev
+    # Regenerate the Prisma client, apply the schema, then start in watch mode.
+    # NOTE: `prisma db push` is run WITHOUT --accept-data-loss, so it refuses
+    # any destructive change instead of dropping data. The DB is never wiped on
+    # `docker compose up`; the pgdata volume below persists across restarts.
+    command: >
+      sh -c "pnpm --filter @nestjs-auth/api exec prisma generate &&
+             pnpm --filter @nestjs-auth/api exec prisma db push &&
+             pnpm --filter @nestjs-auth/api start:dev"
+    env_file:
+      - apps/api/.env
+    environment:
+      # Override .env so the API reaches the compose services (not localhost).
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nestjs_auth?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount only source dirs for hot reload; the image keeps node_modules and
+      # the prebuilt shared-types dist intact.
+      - ./apps/api/src:/usr/src/app/apps/api/src
+      - ./apps/api/prisma:/usr/src/app/apps/api/prisma
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nestjs_auth
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+# Named volumes persist data across `docker compose up/down`. Removing them
+# (the destructive `down -v`) is intentionally NOT wired into any npm script.
+volumes:
+  pgdata:
+  redisdata:

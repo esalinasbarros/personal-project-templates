@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "WebFetch(domain:docs.nestjs.com)",
+      "Bash(npm install *)",
+      "Bash(npx prisma *)",
+      "WebFetch(domain:www.prisma.io)",
+      "Bash(npm view *)",
+      "Bash(echo \"EXIT=$?\")",
+      "Read(//tmp/**)",
+      "Bash(sed -n '1p' dist/prisma/generated/client.js)",
+      "Bash(sed -n '38,48p' dist/prisma/generated/client.js)",
+      "Bash(sed -n '1,5p' prisma/generated/client.ts)",
+      "Bash(pnpm install *)",
+      "Bash(node -e \"require\\('apps/api/node_modules/bcrypt'\\); console.log\\('bcrypt native ok'\\)\")",
+      "Bash(pnpm nx *)",
+      "Bash(node -e \"const m=require\\('./apps/api/dist/src/prisma/prisma-client.js'\\); console.log\\('prisma client ok:', typeof m.PrismaClient==='function'\\)\")",
+      "Bash(pnpm --filter @app/web add @tanstack/react-query @tanstack/react-query-devtools)",
+      "Bash(node -e \"console.log\\(require.resolve\\('lucide-react', { paths: ['apps/web'] }\\) ? 'resolved' : 'no'\\)\")",
+      "Bash(docker compose *)",
+      "Bash(node -e \"const d=JSON.parse\\(require\\('fs'\\).readFileSync\\(0\\)\\);console.log\\(Object.keys\\(d.targets\\)\\);console.log\\('serve:', d.targets.serve?.options?.command\\)\")",
+      "Bash(pnpm --filter @app/web build)"
+    ]
+  }
+}

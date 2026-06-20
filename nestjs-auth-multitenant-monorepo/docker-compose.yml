@@ -1,0 +1,62 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: dev
+    # Apply the schema, regenerate the client, then watch. The dev stage's
+    # workdir is /repo/apps/api, so prisma resolves its config.
+    command: sh -c "pnpm exec prisma generate && pnpm exec prisma db push && pnpm start:dev"
+    env_file:
+      - ./apps/api/.env
+    environment:
+      # Override .env so the app reaches the compose services (not localhost).
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nestjs_auth?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount only source for hot reload — node_modules comes from the image
+      # (rebuilt via `up --build`), so there is no stale-modules volume to fight.
+      - ./apps/api/src:/repo/apps/api/src
+      - ./apps/api/prisma:/repo/apps/api/prisma
+      - ./libs/shared-types/src:/repo/libs/shared-types/src
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nestjs_auth
+    ports:
+      # Host 5432 is often taken by a local Postgres — publish on 5433.
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:
+  redisdata:
